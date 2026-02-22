@@ -8,11 +8,11 @@ form.addEventListener('submit', async function (e) {
   const userMessage = input.value.trim();
   if (!userMessage) return;
 
-  appendMessage('user', userMessage);
+  appendMessage('user-message', userMessage);
   input.value = '';
 
   // Show temporary "Thinking..." message
-  const botMessageElement = appendMessage('bot', 'Thinking...');
+  const botMessageElement = appendMessage('bot-message', 'Thinking...');
 
   try {
     const response = await fetch('http://localhost:3000/api/chat', {
