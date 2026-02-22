@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>McLaren Excellence | Galeri Fortune & AI Assistant</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Animate.css for animations -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Inter:wght@300;400;600&display=swap');
+
+        :root {
+            --primary-maroon: #5d0c1d;
+            --dark-maroon: #3d0813;
+            --accent-gold: #d4af37;
+            --soft-gold: #f4e4bc;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--dark-maroon);
+            color: white;
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .nav-link {
+            font-family: 'Syncopate', sans-serif;
+            text-transform: uppercase;
+        }
+
+        .bg-gradient-maroon {
+            background: linear-gradient(135deg, var(--primary-maroon) 0%, var(--dark-maroon) 100%);
+        }
+
+        .nav-glass {
+            background: rgba(61, 8, 19, 0.85);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .hero-parallax {
+            background-image: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1621135802920-133df287f89c?auto=format&fit=crop&q=80&w=1920');
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+            height: 100vh;
+        }
+
+        .car-card {
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(212, 175, 55, 0.1);
+            cursor: pointer;
+        }
+
+        .car-card:hover {
+            transform: translateY(-15px);
+            border-color: var(--accent-gold);
+        }
+
+        .spec-grid {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 15px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .spec-grid:target {
+            border-color: var(--accent-gold);
+            background: rgba(212, 175, 55, 0.1);
+            transform: scale(1.02);
+        }
+
+        .animate-reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+
+        .animate-reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- CHATBOT STYLES --- */
+        #chatbot-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        #chat-window {
+            width: 350px;
+            height: 500px;
+            background: #1a1a1a;
+            border: 1px solid var(--accent-gold);
+            border-radius: 15px;
+            display: none; /* Hidden by default */
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            margin-bottom: 15px;
+        }
+
+        #chat-window.active {
+            display: flex;
+        }
+
+        .chat-header {
+            background: var(--primary-maroon);
+            padding: 15px;
+            border-bottom: 1px solid var(--accent-gold);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #chat-box {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: #0f0f0f;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .user-message {
+            align-self: flex-end;
+            background: var(--accent-gold);
+            color: #000;
+        }
+
+        .bot-message {
+            align-self: flex-start;
+            background: #2a2a2a;
+            color: #fff;
+            border: 1px solid #444;
+        }
+
+        .chat-input-area {
+            padding: 10px;
+            background: #1a1a1a;
+            border-top: 1px solid #333;
+            display: flex;
+            gap: 8px;
+        }
+
+        #user-input {
+            flex: 1;
+            background: #2a2a2a;
+            border: 1px solid #444;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 20px;
+            outline: none;
+        }
+
+        #user-input:focus {
+            border-color: var(--accent-gold);
+        }
+
+        #chat-toggle-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--accent-gold);
+            color: var(--dark-maroon);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+            transition: transform 0.3s;
+        }
+
+        #chat-toggle-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--accent-gold); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <!-- Navigasi -->
+    <nav class="nav-glass fixed w-full z-50 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl font-bold tracking-tighter text-white">McLAREN</span>
+                <span class="text-xs text-[--accent-gold] border border-[--accent-gold] px-1 uppercase">Fortune</span>
+            </div>
+            <div class="hidden md:flex gap-8">
+                <a href="#beranda" class="nav-link text-xs hover:text-[--accent-gold] transition-colors">Beranda</a>
+                <a href="#galeri" class="nav-link text-xs hover:text-[--accent-gold] transition-colors">Galeri</a>
+                <a href="#spesifikasi" class="nav-link text-xs hover:text-[--accent-gold] transition-colors">Spesifikasi</a>
+            </div>
+            <button class="md:hidden text-white" id="menu-btn">
+                <i data-lucide="menu"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="beranda" class="hero-parallax flex items-center justify-center text-center px-4 relative overflow-hidden">
+        <div class="z-10 animate__animated animate__fadeInUp">
+            <h1 class="text-5xl md:text-8xl font-bold mb-4 tracking-widest text-white">The Art of <span class="text-[--accent-gold]">Speed</span></h1>
+            <p class="max-w-2xl mx-auto text-lg md:text-xl font-light text-gray-200 leading-relaxed mb-8">
+                Kombinasi sempurna antara estetika futuristik dan performa tanpa batas. Rasakan kemewahan yang terinspirasi oleh tradisi kejayaan.
+            </p>
+            <div class="flex justify-center gap-4">
+                <a href="#galeri" class="bg-[--accent-gold] text-[--dark-maroon] px-8 py-3 font-bold uppercase tracking-tighter hover:bg-white transition-all">Jelajahi</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Galeri Mobil -->
+    <section id="galeri" class="py-24 bg-gradient-maroon px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16 animate-reveal">
+                <h2 class="text-3xl md:text-5xl font-bold mb-4 text-white">Galeri Pilihan</h2>
+                <div class="h-1 w-24 bg-[--accent-gold] mx-auto"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                <a href="#spec-720s" class="car-card bg-black/40 rounded-xl overflow-hidden animate-reveal block">
+                    <div class="relative overflow-hidden group">
+                        <img src="https://images.unsplash.com/photo-1592198084033-aade902d1aae?auto=format&fit=crop&q=80&w=800" class="w-full h-64 object-cover transition-transform duration-700 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex items-end p-6">
+                            <h3 class="text-xl font-bold text-[--accent-gold]">McLaren 720S</h3>
+                        </div>
+                    </div>
+                </a>
+                <a href="#spec-artura" class="car-card bg-black/40 rounded-xl overflow-hidden animate-reveal block" style="transition-delay: 200ms;">
+                    <div class="relative overflow-hidden group">
+                        <img src="https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&q=80&w=800" class="w-full h-64 object-cover transition-transform duration-700 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex items-end p-6">
+                            <h3 class="text-xl font-bold text-[--accent-gold]">McLaren Artura</h3>
+                        </div>
+                    </div>
+                </a>
+                <a href="#spec-gt" class="car-card bg-black/40 rounded-xl overflow-hidden animate-reveal block" style="transition-delay: 400ms;">
+                    <div class="relative overflow-hidden group">
+                        <img src="https://images.unsplash.com/photo-1544636331-e26879cd4d9b?auto=format&fit=crop&q=80&w=800" class="w-full h-64 object-cover transition-transform duration-700 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex items-end p-6">
+                            <h3 class="text-xl font-bold text-[--accent-gold]">McLaren GT</h3>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Spesifikasi -->
+    <section id="spesifikasi" class="py-24 bg-[#2a050d] px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row items-start gap-12 animate-reveal">
+                <div class="w-full md:w-1/2 md:sticky md:top-32">
+                    <h2 class="text-3xl md:text-5xl font-bold mb-8 leading-tight text-white">Spesifikasi <br><span class="text-[--accent-gold]">Teknis Utama</span></h2>
+                </div>
+                
+                <div class="w-full md:w-1/2 grid grid-cols-1 gap-8">
+                    <div id="spec-720s" class="spec-grid border-l-4 border-[--accent-gold] scroll-mt-32">
+                        <h4 class="text-[--accent-gold] font-bold mb-2 uppercase tracking-widest text-lg">McLaren 720S Spider</h4>
+                        <div class="grid grid-cols-2 text-sm gap-4 text-gray-200 mt-4">
+                            <div><span class="block text-[--accent-gold]/60 text-xs">MESIN</span> 4.0L V8 Twin-Turbo</div>
+                            <div><span class="block text-[--accent-gold]/60 text-xs">TOP SPEED</span> 341 km/h</div>
+                        </div>
+                    </div>
+                    <div id="spec-artura" class="spec-grid border-l-4 border-white/20 scroll-mt-32">
+                        <h4 class="text-white font-bold mb-2 uppercase tracking-widest text-lg">McLaren Artura (Hybrid)</h4>
+                        <div class="grid grid-cols-2 text-sm gap-4 text-gray-400 mt-4">
+                            <div><span class="block text-white/40 text-xs">MESIN</span> 3.0L V6 Hybrid</div>
+                            <div><span class="block text-white/40 text-xs">TOP SPEED</span> 330 km/h</div>
+                        </div>
+                    </div>
+                    <div id="spec-gt" class="spec-grid border-l-4 border-white/20 scroll-mt-32">
+                        <h4 class="text-white font-bold mb-2 uppercase tracking-widest text-lg">McLaren GT</h4>
+                        <div class="grid grid-cols-2 text-sm gap-4 text-gray-400 mt-4">
+                            <div><span class="block text-white/40 text-xs">MESIN</span> 4.0L V8 Twin-Turbo</div>
+                            <div><span class="block text-white/40 text-xs">TOP SPEED</span> 326 km/h</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CHATBOT WIDGET -->
+    <div id="chatbot-container">
+        <div id="chat-window">
+            <div class="chat-header">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="bot" class="w-5 h-5 text-[--accent-gold]"></i>
+                    <span class="font-bold text-xs uppercase tracking-tighter">Gemini Fortune AI</span>
+                </div>
+                <button id="close-chat" class="text-white/50 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div id="chat-box">
+                <div class="message bot-message">Halo! Saya asisten virtual Fortune. Ada yang bisa saya bantu mengenai koleksi McLaren kami?</div>
+            </div>
+            <form id="chat-form" class="chat-input-area">
+                <input type="text" id="user-input" placeholder="Tanyakan sesuatu..." autocomplete="off" required />
+                <button type="submit" class="text-[--accent-gold] p-2"><i data-lucide="send" class="w-5 h-5"></i></button>
+            </form>
+        </div>
+        <div id="chat-toggle-btn">
+            <i data-lucide="message-square" id="toggle-icon"></i>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Reveal Animation
+        const revealElements = document.querySelectorAll('.animate-reveal');
+        const revealOnScroll = () => {
+            const triggerBottom = window.innerHeight / 5 * 4;
+            revealElements.forEach(el => {
+                const boxTop = el.getBoundingClientRect().top;
+                if(boxTop < triggerBottom) el.classList.add('active');
+            });
+        };
+        window.addEventListener('scroll', revealOnScroll);
+        revealOnScroll();
+
+        // Chatbot Logic
+        const chatWindow = document.getElementById('chat-window');
+        const chatToggleBtn = document.getElementById('chat-toggle-btn');
+        const closeChat = document.getElementById('close-chat');
+
+        chatToggleBtn.addEventListener('click', () => {
+            chatWindow.classList.toggle('active');
+        });
+
+        closeChat.addEventListener('click', () => {
+            chatWindow.classList.remove('active');
+        });
+
+        // Hero Parallax
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const heroContent = document.querySelector('#beranda div');
+            if(heroContent) {
+                heroContent.style.transform = `translateY(${scrolled * 0.3}px)`;
+                heroContent.style.opacity = 1 - (scrolled / 700);
+            }
+        });
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>
